@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combolist Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #262730;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.95rem;
+            color: #262730;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d3d3d3;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-family: inherit;
+            background-color: #f8f8f8;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #0068c9;
+            background-color: white;
+        }
+
+        .number-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+        }
+
+        .number-btn {
+            background-color: white;
+            border: 1px solid #d3d3d3;
+            border-radius: 4px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #262730;
+            transition: all 0.2s;
+        }
+
+        .number-btn:hover {
+            background-color: #f0f0f0;
+            border-color: #0068c9;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .btn-generate {
+            background-color: white;
+            border: 1px solid #d3d3d3;
+            border-radius: 4px;
+            padding: 10px 24px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #262730;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 30px;
+        }
+
+        .btn-generate:hover {
+            background-color: #f0f0f0;
+            border-color: #0068c9;
+        }
+
+        .btn-generate:active {
+            background-color: #e0e0e0;
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0068c9;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .output-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .output-section.show {
+            display: block;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .output-header h2 {
+            font-size: 1.2rem;
+            color: #262730;
+        }
+
+        .btn-copy {
+            background-color: #0068c9;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-copy:hover {
+            background-color: #0052a3;
+        }
+
+        .btn-download {
+            background-color: #0068c9;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: 10px;
+        }
+
+        .btn-download:hover {
+            background-color: #0052a3;
+        }
+
+        .combolist-output {
+            background-color: #f8f8f8;
+            border: 1px solid #d3d3d3;
+            border-radius: 4px;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: "Courier New", monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #262730;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .error-message {
+            background-color: #fde7e7;
+            border: 1px solid #ff6b6b;
+            border-radius: 4px;
+            padding: 12px;
+            color: #d32f2f;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #999;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 20px;
+        }
+
+        .footer a {
+            color: #0068c9;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .output-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .btn-copy,
+            .btn-download {
+                width: 100%;
+                margin-left: 0;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Combolist Generator</h1>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <form id="generatorForm">
+            <div class="form-group">
+                <label for="keyword">Enter a keyword (e.g., 'amazon'):</label>
+                <input type="text" id="keyword" name="keyword" placeholder="amazon" required>
+            </div>
+
+            <div class="form-group">
+                <label for="numEntries">Number of entries:</label>
+                <div class="number-input-wrapper">
+                    <input type="number" id="numEntries" name="numEntries" value="50" min="1" max="1000">
+                    <button type="button" class="number-btn" id="decreaseBtn">−</button>
+                    <button type="button" class="number-btn" id="increaseBtn">+</button>
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="showInPortal" name="showInPortal">
+                <label for="showInPortal">Show combolist in the portal</label>
+            </div>
+
+            <button type="submit" class="btn-generate" id="generateBtn">Generate Combolist</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #262730;">Generating combolist...</p>
+        </div>
+
+        <div class="output-section" id="outputSection">
+            <div class="output-header">
+                <h2>Generated Combolist</h2>
+                <div>
+                    <button class="btn-copy" id="copyBtn">Copy to Clipboard</button>
+                    <button class="btn-download" id="downloadBtn">Download as TXT</button>
+                </div>
+            </div>
+            <div class="combolist-output" id="combolistOutput"></div>
+        </div>
+
+        <div class="footer">
+            <p>Created with ❤️ | <a href="https://github.com" target="_blank">Fork on GitHub</a></p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('generatorForm');
+        const keywordInput = document.getElementById('keyword');
+        const numEntriesInput = document.getElementById('numEntries');
+        const decreaseBtn = document.getElementById('decreaseBtn');
+        const increaseBtn = document.getElementById('increaseBtn');
+        const generateBtn = document.getElementById('generateBtn');
+        const loading = document.getElementById('loading');
+        const outputSection = document.getElementById('outputSection');
+        const combolistOutput = document.getElementById('combolistOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Number input controls
+        decreaseBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const currentValue = parseInt(numEntriesInput.value) || 1;
+            numEntriesInput.value = Math.max(1, currentValue - 1);
+        });
+
+        increaseBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const currentValue = parseInt(numEntriesInput.value) || 1;
+            numEntriesInput.value = Math.min(1000, currentValue + 1);
+        });
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await generateCombolist();
+        });
+
+        async function generateCombolist() {
+            const keyword = keywordInput.value.trim();
+            const numEntries = parseInt(numEntriesInput.value) || 50;
+
+            if (!keyword) {
+                showError('Please enter a keyword.');
+                return;
+            }
+
+            if (numEntries < 1 || numEntries > 1000) {
+                showError('Number of entries must be between 1 and 1000.');
+                return;
+            }
+
+            hideError();
+            loading.style.display = 'block';
+            outputSection.classList.remove('show');
+            generateBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        keyword: keyword,
+                        num_entries: numEntries
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    displayCombolist(data.combolist);
+                } else {
+                    showError(data.message || 'Failed to generate combolist.');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+                generateBtn.disabled = false;
+            }
+        }
+
+        function displayCombolist(combolist) {
+            combolistOutput.textContent = combolist.join('\n');
+            outputSection.classList.add('show');
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('show');
+        }
+
+        // Copy to clipboard
+        copyBtn.addEventListener('click', () => {
+            const text = combolistOutput.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                showError('Failed to copy to clipboard.');
+            });
+        });
+
+        // Download as TXT
+        downloadBtn.addEventListener('click', () => {
+            const text = combolistOutput.textContent;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'combolist.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>
